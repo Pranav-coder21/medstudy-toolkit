@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedStudy Toolkit — Quick Quiz</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}
+body{margin:0}header{background:#14213d;color:white;padding:2rem 1rem}header div,main{max-width:720px;margin:auto}
+main{padding:1.5rem 1rem}.card{background:white;border:1px solid #dce2ea;border-radius:14px;padding:1rem;margin-bottom:1rem}
+.meta{display:flex;justify-content:space-between;color:#5b6475;font-size:.9rem;gap:1rem}
+h2{font-size:1.2rem;line-height:1.4}.answers{display:grid;gap:.6rem}
+.answer,button,select{font:inherit;border-radius:9px;padding:.75rem;border:1px solid #cbd5e1;background:white;color:#172033}
+.answer{text-align:left;cursor:pointer}.answer:disabled{opacity:1}.correct{background:#e9f8ef;border-color:#16834b}.wrong{background:#fff0ef;border-color:#b42318}
+button{cursor:pointer;background:#2457c5;color:white;border:0;margin:.8rem .4rem 0 0}button:disabled{opacity:.45}
+.feedback{margin-top:1rem;padding:.8rem;background:#eef3fa;border-radius:9px}select{width:100%}
+small{color:#5b6475}
+</style></head>
+<body>
+<header><div><h1>MedStudy Toolkit</h1><p>Free, open study tools for medical students.</p></div></header>
+<main>
+<section class="card"><label for="topic"><b>Choose a topic</b></label><br><select id="topic"><option>All topics</option><option>Physiology</option><option>Cell Biology</option><option>Anatomy</option></select></section>
+<section class="card" aria-live="polite">
+<div class="meta"><span id="progress"></span><b id="score">Score: 0</b></div><div class="meta"><span id="category"></span><span id="state">Choose one answer</span></div>
+<h2 id="question"></h2><div class="answers" id="answers"></div><div class="feedback" id="feedback" hidden></div>
+<button id="next" disabled>Next question</button><button id="restart">Restart</button>
+</section>
+<p><small>Educational revision only; not medical advice or a substitute for course materials. Corrections and contributions are welcome.</small></p>
+</main>
+<script>
+const bank=[
+["Physiology","Which ion movement causes the rapid depolarization phase of a typical neuronal action potential?",["Potassium leaves the cell","Sodium enters the cell","Chloride enters the cell","Calcium leaves the cell"],1,"Voltage-gated sodium channels open and Na⁺ enters the neuron, making the membrane potential more positive."],
+["Physiology","Which hormone increases water permeability in the collecting ducts?",["Aldosterone","ADH","Insulin","Glucagon"],1,"ADH promotes aquaporin-2 insertion in collecting-duct principal cells."],
+["Physiology","Which plasma protein contributes most to colloid oncotic pressure?",["Albumin","Hemoglobin","Transferrin","Fibrin"],0,"Albumin is the major contributor to plasma oncotic pressure."],
+["Cell Biology","The sodium-potassium ATPase usually moves which combination per ATP?",["2 Na⁺ out, 3 K⁺ in","3 Na⁺ out, 2 K⁺ in","3 Na⁺ in, 2 K⁺ out","1 Na⁺ out, 1 K⁺ in"],1,"The pump moves three Na⁺ out and two K⁺ into the cell per ATP."],
+["Cell Biology","Which enzyme joins adjacent DNA fragments by sealing nicks?",["Helicase","Primase","DNA ligase","Topoisomerase"],2,"DNA ligase forms phosphodiester bonds to join DNA fragments."],
+["Anatomy","Which structure connects the middle ear to the nasopharynx?",["Cochlear duct","Auditory tube","External acoustic meatus","Semicircular canal"],1,"The auditory (pharyngotympanic) tube connects the middle ear to the nasopharynx."]
+];
+let deck=[],i=0,score=0,done=false;
+const $=id=>document.getElementById(id);
+function start(){const t=$("topic").value;deck=bank.filter(q=>t==="All topics"||q[0]===t);i=0;score=0;render()}
+function render(){done=false;const q=deck[i];$("progress").textContent="Question "+(i+1)+" of "+deck.length;$("score").textContent="Score: "+score;$("category").textContent=q[0];$("state").textContent="Choose one answer";$("question").textContent=q[1];$("answers").replaceChildren();$("feedback").hidden=true;$("next").disabled=true;$("next").textContent=i===deck.length-1?"Finish":"Next question";q[2].forEach((a,n)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+n)+". "+a;b.onclick=()=>choose(n);$("answers").append(b)})}
+function choose(n){if(done)return;done=true;const q=deck[i];[...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add("correct");else if(j===n)b.classList.add("wrong")});if(n===q[3])score++;$("score").textContent="Score: "+score;$("state").textContent=n===q[3]?"Correct":"Review the explanation";$("feedback").hidden=false;$("feedback").textContent=(n===q[3]?"Correct. ":"Not quite. ")+q[4];$("next").disabled=false}
+$("next").onclick=()=>{if(i<deck.length-1){i++;render()}else{$("progress").textContent="Quiz complete";$("category").textContent="Final result";$("state").textContent="";$("question").textContent="You scored "+score+" out of "+deck.length+"."; $("answers").replaceChildren();$("feedback").hidden=false;$("feedback").textContent="Review missed concepts and restart to practise again.";$("next").disabled=true;$("next").textContent="Completed"}};
+$("restart").onclick=start;$("topic").onchange=start;start();
+</script></body></html>
